@@ -2,7 +2,7 @@
 param([string] $OutputDirectory = (Join-Path $PSScriptRoot 'dist'), [switch] $Diagnostics)
 
 $ErrorActionPreference = 'Stop'
-$version = 'v2.0.10'
+$version = 'v3.0.0'
 $entries = [ordered]@{
     'module.prop'        = @{ Path = 'module/module.prop'; Mode = (0x81a4 -shl 16) }
     'action.sh'          = @{ Path = 'module/action.sh'; Mode = (0x81ed -shl 16) }

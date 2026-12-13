@@ -2,7 +2,7 @@
 # Action：单次诊断，不常驻、不写配置。
 T=oplus_secure_guard_new
 KSUD=/data/adb/ksud
-V=2.0.10
+V=3.0.0
 
 if [ -r /proc/modules ]; then
     grep -q "^$T " /proc/modules 2>/dev/null

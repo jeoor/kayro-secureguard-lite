@@ -1,6 +1,6 @@
 id=kayro_secureguard
 name=Kayro SecureGuard Lite
-version=v2.0.10
-versionCode=20010
+version=v3.0.0
+versionCode=30000
 author=Kayro
 description=开机自动卸载 oplus_secure_guard_new · 点击运行检测

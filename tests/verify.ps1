@@ -31,7 +31,7 @@ try {
     finally { $archive.Dispose() }
 
     $prop = Get-Content 'module/module.prop' -Raw
-    foreach ($needle in @('id=kayro_secureguard', 'version=v2.0.10', 'versionCode=20010')) {
+    foreach ($needle in @('id=kayro_secureguard', 'version=v3.0.0', 'versionCode=30000')) {
         if (!$prop.Contains($needle)) { throw "module.prop missing $needle" }
     }
 
@@ -53,7 +53,7 @@ try {
     }
 
     $custom = Get-Content 'module/customize.sh' -Raw
-    foreach ($needle in @('ui_print', 'oplus_secure_guard_new', 'Target')) {
+    foreach ($needle in @('ui_print', 'oplus_secure_guard_new', 'Target', 'KSU_LATE_LOAD', 'KSU_RUNTIME_MODE', 'abort')) {
         if (!$custom.Contains($needle)) { throw "customize.sh missing $needle" }
     }
     Write-Output "OK $($zip.Name) $($zip.Length) bytes SHA-256 $hash1"
