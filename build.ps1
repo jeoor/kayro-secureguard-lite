@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string] $OutputDirectory = (Join-Path $PSScriptRoot 'dist'))
+param([string] $OutputDirectory = (Join-Path $PSScriptRoot 'dist'), [switch] $Diagnostics)
 
 $ErrorActionPreference = 'Stop'
 $version = 'v2.0.10'
@@ -10,6 +10,16 @@ $entries = [ordered]@{
     'boot-completed.sh'  = @{ Path = 'module/boot-completed.sh'; Mode = (0x81ed -shl 16) }
     'initrc/kayro_secureguard.rc' = @{ Path = 'module/initrc/kayro_secureguard.rc'; Mode = (0x81a4 -shl 16) }
     'LICENSE'            = @{ Path = 'LICENSE'; Mode = (0x81a4 -shl 16) }
+}
+$packageId = 'kayro_secureguard'
+if ($Diagnostics) {
+    $version = 'v1.0.0'
+    $packageId = 'kayro_ksu_diagnostics'
+    $entries = [ordered]@{
+        'module.prop' = @{ Path = 'diagnostics/module.prop'; Mode = (0x81a4 -shl 16) }
+        'action.sh'   = @{ Path = 'diagnostics/action.sh'; Mode = (0x81ed -shl 16) }
+        'LICENSE'     = @{ Path = 'LICENSE'; Mode = (0x81a4 -shl 16) }
+    }
 }
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
 $timestamp = [DateTimeOffset]::new(2020, 1, 1, 0, 0, 0, [TimeSpan]::Zero)
@@ -77,7 +87,7 @@ finally { $archive.Dispose() }
 $bytes = $zip.ToArray()
 $zip.Dispose()
 $null = [IO.Directory]::CreateDirectory($OutputDirectory)
-$file = Join-Path $OutputDirectory "kayro_secureguard-$version.zip"
+$file = Join-Path $OutputDirectory "$packageId-$version.zip"
 [IO.File]::WriteAllBytes($file, $bytes)
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText("$file.sha256", "$hash  $([IO.Path]::GetFileName($file))`n", [Text.Encoding]::ASCII)

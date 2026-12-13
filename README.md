@@ -73,6 +73,16 @@ SHA-256 5ad7ca13ff0e3b00b202543e49fc89c8159848c09dbcc2de9a6a544665c4801a
 - 管理器禁用或卸载后重启。
 - 安全模式不会阻止已注入的 initrc；无法开机时，在 Recovery 或 adb 中删除 `/data/adb/modules/kayro_secureguard` 再重启。
 
+## KernelSU 一次性诊断
+
+KernelSU 3.3.2 可通过管理器直接运行一次性诊断 ZIP，查看 KernelSU 版本、Android 启动状态及 SecureGuard Lite 的安装状态。
+
+```powershell
+pwsh -NoProfile -File ./build.ps1 -Diagnostics
+```
+
+生成 `dist/kayro_ksu_diagnostics-v1.0.0.zip`。在管理器选择该 ZIP 后点运行，诊断结束即退出。参见 [KernelSU 一次性脚本](https://kernelsu.org/guide/module-script.html)。
+
 ## 开发
 
 ```sh

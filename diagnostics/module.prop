@@ -1,0 +1,7 @@
+id=kayro_ksu_diagnostics
+name=Kayro KernelSU Diagnostics
+version=v1.0.0
+versionCode=10000
+author=Kayro
+description=一次性查看 KernelSU 版本、系统启动状态和 SecureGuard Lite 安装状态
+oneshot=true
