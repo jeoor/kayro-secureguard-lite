@@ -22,7 +22,7 @@ try {
     $archive = [IO.Compression.ZipFile]::OpenRead($zip.FullName)
     try {
         $names = $archive.Entries.FullName -join ','
-        $expected = 'module.prop,action.sh,customize.sh,boot-completed.sh,late-load.sh,initrc/kayro_secureguard.rc,LICENSE'
+        $expected = 'module.prop,action.sh,customize.sh,boot-completed.sh,late-load.sh,hotinstall.sh,initrc/kayro_secureguard.rc,LICENSE'
         if ($names -cne $expected) { throw "Unexpected ZIP entries: $names" }
         foreach ($entry in $archive.Entries) {
             if ($entry.Length -le 0) { throw "Empty ZIP entry: $($entry.FullName)" }
@@ -31,7 +31,7 @@ try {
     finally { $archive.Dispose() }
 
     $prop = Get-Content 'module/module.prop' -Raw
-    foreach ($needle in @('id=kayro_secureguard', 'version=v3.0.2', 'versionCode=30002')) {
+    foreach ($needle in @('id=kayro_secureguard', 'version=v3.0.3', 'versionCode=30003')) {
         if (!$prop.Contains($needle)) { throw "module.prop missing $needle" }
     }
 
@@ -47,6 +47,11 @@ try {
     foreach ($needle in @('oplus_secure_guard_new', 'need kill', 'KSU_LATE_LOAD')) {
         if (!$action.Contains($needle)) { throw "action.sh missing $needle" }
     }
+    $hot = Get-Content 'module/hotinstall.sh' -Raw
+    foreach ($needle in @('oplus_secure_guard_new', 'rmmod')) {
+        if (!$hot.Contains($needle)) { throw "hotinstall.sh missing $needle" }
+    }
+
     $late = Get-Content 'module/late-load.sh' -Raw
     foreach ($needle in @('oplus_secure_guard_new', 'rmmod')) {
         if (!$late.Contains($needle)) { throw "late-load.sh missing $needle" }
@@ -58,7 +63,7 @@ try {
     }
 
     $custom = Get-Content 'module/customize.sh' -Raw
-    foreach ($needle in @('ui_print', 'oplus_secure_guard_new', 'Target', 'KSU_LATE_LOAD', 'KSU_RUNTIME_MODE', 'WARN')) {
+    foreach ($needle in @('ui_print', 'oplus_secure_guard_new', 'Target', 'KSU_LATE_LOAD', 'KSU_RUNTIME_MODE', 'WARN', 'MODULE_HOT_INSTALL_REQUEST', 'MODULE_HOT_RUN_SCRIPT')) {
         if (!$custom.Contains($needle)) { throw "customize.sh missing $needle" }
     }
     Write-Output "OK $($zip.Name) $($zip.Length) bytes SHA-256 $hash1"

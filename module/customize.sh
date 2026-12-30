@@ -13,5 +13,12 @@ if [ "$KSU" != "true" ]; then
 fi
 if [ "$KSU_RUNTIME_MODE" = "late-load" ] || [ "$KSU_LATE_LOAD" = "1" ]; then
     ui_print "WARN   : KernelSU late-load; initrc injection unavailable."
-    ui_print "WARN   : install continues; after install rerun 'ksud late-load' or full reboot."
+    if [ "$KSU_HAS_HOT_INSTALL" = "true" ]; then
+        export MODULE_HOT_INSTALL_REQUEST=true
+        export MODULE_HOT_RUN_SCRIPT=hotinstall.sh
+        ui_print "WARN   : hot install requested; rmmod attempted immediately."
+    else
+        ui_print "WARN   : hot install unsupported; after install run 'ksud late-load'."
+    fi
+    ui_print "WARN   : soft reboot does not re-run initrc."
 fi
