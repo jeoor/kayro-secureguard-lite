@@ -2,7 +2,7 @@
 # Action：单次诊断，不常驻、不写配置。
 T=oplus_secure_guard_new
 KSUD=/data/adb/ksud
-V=3.0.0
+V=3.0.1
 
 if [ -r /proc/modules ]; then
     grep -q "^$T " /proc/modules 2>/dev/null
@@ -32,6 +32,7 @@ if [ -x "$KSUD" ] && "$KSUD" --version >/dev/null 2>&1; then ksud=ok; else ksud=
 
 printf 'Kayro SecureGuard Lite v%s\n' "$V"
 printf '%s\n' '------------------------'
+if [ "$KSU_LATE_LOAD" = "1" ]; then printf '模式：late-load（initrc 不可用）\n'; fi
 case "$loaded" in
     1) printf '目标：已加载\n' ;;
     0) printf '目标：未加载\n' ;;

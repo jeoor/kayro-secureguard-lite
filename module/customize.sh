@@ -9,8 +9,9 @@ ui_print "Target : oplus_secure_guard_new"
 ui_print "Boot   : post-fs 自动卸载 + boot_completed 兜底"
 ui_print "Action : 点击运行检测"
 if [ "$KSU" != "true" ]; then
-    abort "KernelSU only."
+    ui_print "WARN   : KernelSU not detected; this module is KSU-only."
 fi
-if [ "$KSU_LATE_LOAD" = "1" ]; then
-    abort "KernelSU is in late-load mode; initrc injection is unavailable. Use standard boot."
+if [ "$KSU_RUNTIME_MODE" = "late-load" ] || [ "$KSU_LATE_LOAD" = "1" ]; then
+    ui_print "WARN   : KernelSU late-load; initrc injection unavailable."
+    ui_print "WARN   : install continues; full reboot into standard boot required."
 fi

@@ -9,19 +9,23 @@ state() {
         *) echo unknown ;;
     esac
 }
-if [ ! -r /proc/modules ]; then
-    s=unknown
+if [ "$KSU_LATE_LOAD" = "1" ]; then
+    desc="⚠️ late-load · initrc 不可用"
 else
-    s=$(state)
-    if [ "$s" = 1 ]; then
-        /system/bin/rmmod "$T" 2>/dev/null
+    if [ ! -r /proc/modules ]; then
+        s=unknown
+    else
         s=$(state)
+        if [ "$s" = 1 ]; then
+            /system/bin/rmmod "$T" 2>/dev/null
+            s=$(state)
+        fi
     fi
+    case "$s" in
+        0) desc="✅ 已完成卸载 · 自动卸载 oplus_secure_guard_new" ;;
+        1) desc="⚠️ 未卸载 · 自动卸载 oplus_secure_guard_new" ;;
+        *) desc="⚠️ 状态未知 · 自动卸载 oplus_secure_guard_new" ;;
+    esac
 fi
-case "$s" in
-    0) desc="✅ 已完成卸载 · 自动卸载 oplus_secure_guard_new" ;;
-    1) desc="⚠️ 未卸载 · 自动卸载 oplus_secure_guard_new" ;;
-    *) desc="⚠️ 状态未知 · 自动卸载 oplus_secure_guard_new" ;;
-esac
 KSU_MODULE=kayro_secureguard /data/adb/ksud module config set --temp override.description "$desc" >/dev/null 2>&1
 exit 0
