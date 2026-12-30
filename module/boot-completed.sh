@@ -10,7 +10,20 @@ state() {
     esac
 }
 if [ "$KSU_LATE_LOAD" = "1" ]; then
-    desc="⚠️ late-load · initrc 不可用"
+    if [ ! -r /proc/modules ]; then
+        s=unknown
+    else
+        s=$(state)
+        if [ "$s" = 1 ]; then
+            /system/bin/rmmod "$T" 2>/dev/null
+            s=$(state)
+        fi
+    fi
+    case "$s" in
+        0) desc="✅ 已完成卸载 · late-load" ;;
+        1) desc="⚠️ 未卸载 · late-load" ;;
+        *) desc="⚠️ 状态未知 · late-load" ;;
+    esac
 else
     if [ ! -r /proc/modules ]; then
         s=unknown

@@ -2,12 +2,13 @@
 param([string] $OutputDirectory = (Join-Path $PSScriptRoot 'dist'), [switch] $Diagnostics)
 
 $ErrorActionPreference = 'Stop'
-$version = 'v3.0.1'
+$version = 'v3.0.2'
 $entries = [ordered]@{
     'module.prop'        = @{ Path = 'module/module.prop'; Mode = (0x81a4 -shl 16) }
     'action.sh'          = @{ Path = 'module/action.sh'; Mode = (0x81ed -shl 16) }
     'customize.sh'       = @{ Path = 'module/customize.sh'; Mode = (0x81ed -shl 16) }
     'boot-completed.sh'  = @{ Path = 'module/boot-completed.sh'; Mode = (0x81ed -shl 16) }
+    'late-load.sh'       = @{ Path = 'module/late-load.sh'; Mode = (0x81ed -shl 16) }
     'initrc/kayro_secureguard.rc' = @{ Path = 'module/initrc/kayro_secureguard.rc'; Mode = (0x81a4 -shl 16) }
     'LICENSE'            = @{ Path = 'LICENSE'; Mode = (0x81a4 -shl 16) }
 }

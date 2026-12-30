@@ -22,7 +22,7 @@ try {
     $archive = [IO.Compression.ZipFile]::OpenRead($zip.FullName)
     try {
         $names = $archive.Entries.FullName -join ','
-        $expected = 'module.prop,action.sh,customize.sh,boot-completed.sh,initrc/kayro_secureguard.rc,LICENSE'
+        $expected = 'module.prop,action.sh,customize.sh,boot-completed.sh,late-load.sh,initrc/kayro_secureguard.rc,LICENSE'
         if ($names -cne $expected) { throw "Unexpected ZIP entries: $names" }
         foreach ($entry in $archive.Entries) {
             if ($entry.Length -le 0) { throw "Empty ZIP entry: $($entry.FullName)" }
@@ -31,7 +31,7 @@ try {
     finally { $archive.Dispose() }
 
     $prop = Get-Content 'module/module.prop' -Raw
-    foreach ($needle in @('id=kayro_secureguard', 'version=v3.0.1', 'versionCode=30001')) {
+    foreach ($needle in @('id=kayro_secureguard', 'version=v3.0.2', 'versionCode=30002')) {
         if (!$prop.Contains($needle)) { throw "module.prop missing $needle" }
     }
 
@@ -47,6 +47,11 @@ try {
     foreach ($needle in @('oplus_secure_guard_new', 'need kill', 'KSU_LATE_LOAD')) {
         if (!$action.Contains($needle)) { throw "action.sh missing $needle" }
     }
+    $late = Get-Content 'module/late-load.sh' -Raw
+    foreach ($needle in @('oplus_secure_guard_new', 'rmmod')) {
+        if (!$late.Contains($needle)) { throw "late-load.sh missing $needle" }
+    }
+
     $boot = Get-Content 'module/boot-completed.sh' -Raw
     foreach ($needle in @('oplus_secure_guard_new', '✅', '⚠️', '状态未知', '自动卸载 oplus_secure_guard_new', 'override.description')) {
         if (!$boot.Contains($needle)) { throw "boot-completed.sh missing $needle" }

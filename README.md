@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/jeoor/kayro-secureguard-lite)](https://github.com/jeoor/kayro-secureguard-lite/releases/latest)
 [![License](https://img.shields.io/github/license/jeoor/kayro-secureguard-lite)](LICENSE)
 
-KernelSU 模块 · v3.0.1 · MIT
+KernelSU 模块 · v3.0.2 · MIT
 
 > 适用：存在 `oplus_secure_guard_new` 的 OPlus ColorOS 设备；KernelSU 需支持 initrc 注入
 > 实测：一加 15T `PLZ110` / ColorOS 17 / KernelSU 3.3.1 / **官方完全解锁 + EFISP 伪回锁**（未修补 vendor_boot）
@@ -34,7 +34,8 @@ KernelSU 模块 · v3.0.1 · MIT
 ## KSU 3.3.2
 
 - 安装器读取 `KSU_VER` / `KSU_RUNTIME_MODE` 并显示。
-- `KSU_LATE_LOAD=1` 只警告、不中止安装；安装后需完整重启到标准 boot。soft reboot 不重跑 initrc。
+- `KSU_LATE_LOAD=1` 只警告、不中止安装；late-load 阶段由 `late-load.sh` 尽早尝试 `rmmod`，`boot-completed` 再兜底。
+- 安装后重新执行 `ksud late-load`（或完整重启到标准 boot）触发；soft reboot 不重跑 initrc。
 - 非 KernelSU 环境只警告（模块 KSU-only），不再让安装返回 1。
 - 不使用 preinit：目标在 vendor_dlkm 第二阶段加载，preinit 时尚未加载。
 - 不请求 hot install：initrc 只在重启后生效。
@@ -45,7 +46,7 @@ KernelSU 模块 · v3.0.1 · MIT
 
 不常驻、不实时监控。
 
-## 实测（v2.0.1/v2.0.2，early 与 v3.0.1 相同）
+## 实测（v2.0.1/v2.0.2，early 与 v3.0.2 相同）
 
 | 项目 | 结果 |
 |---|---|
@@ -54,17 +55,17 @@ KernelSU 模块 · v3.0.1 · MIT
 | 30 次 `su` | `execve_block 0`、`need kill 0`、涉及 `ksud 0` |
 | 假回锁 | green / 1 / locked 保持 |
 
-v3.0.1 修复安装 exit 1 / late-load 误报；early 与 boot-completed 卸载逻辑不变。
+v3.0.2 增加 late-load.sh 兜底；early 与 boot-completed 卸载逻辑不变。
 19.5s 的 `KERNEL_SECURITY_CHECK: Added` 是 560 个 `.ko` 表登记，不是加载。
 
 ## 安装
 
-1. 下载 [v3.0.1 Release](https://github.com/jeoor/kayro-secureguard-lite/releases/tag/v3.0.1) 的 ZIP。
+1. 下载 [v3.0.2 Release](https://github.com/jeoor/kayro-secureguard-lite/releases/tag/v3.0.2) 的 ZIP。
 2. 管理器安装，重启；点 Action 运行检测。
 
 ```text
-3,768 bytes
-SHA-256 a19e0cafa42fea4d106548dc5ebe2b524e5274660f6c5e294ec22fe45a48b0ed
+4,091 bytes
+SHA-256 8f3c4d5c9ca903e0b8c73d5e930889fe233fcaa085640022b43ac54e85fc7d09
 ```
 
 只从本仓库 Release 下载并核对 SHA；不要用第三方转存。  
@@ -107,6 +108,6 @@ pwsh -NoProfile -File ./tests/verify.ps1   # 连续构建两次，校验一致�
 
 ## 链接
 
-[源码](https://github.com/jeoor/kayro-secureguard-lite) · [Release](https://github.com/jeoor/kayro-secureguard-lite/releases/tag/v3.0.1) · [Issues](https://github.com/jeoor/kayro-secureguard-lite/issues) · [CI](https://github.com/jeoor/kayro-secureguard-lite/actions/workflows/ci.yml)
+[源码](https://github.com/jeoor/kayro-secureguard-lite) · [Release](https://github.com/jeoor/kayro-secureguard-lite/releases/tag/v3.0.2) · [Issues](https://github.com/jeoor/kayro-secureguard-lite/issues) · [CI](https://github.com/jeoor/kayro-secureguard-lite/actions/workflows/ci.yml)
 
 参考：[KernelSU initrc](https://kernelsu.org/guide/module.html#initrc-injection) · [KernelSU #3908](https://github.com/tiann/KernelSU/pull/3908) · [gbl_root_canoe](https://github.com/1vivy/gbl_root_canoe) · [inte 归属](https://www.zhihu.com/question/2089675358908040541/answer/2092690033698460930)

@@ -13,5 +13,5 @@ if [ "$KSU" != "true" ]; then
 fi
 if [ "$KSU_RUNTIME_MODE" = "late-load" ] || [ "$KSU_LATE_LOAD" = "1" ]; then
     ui_print "WARN   : KernelSU late-load; initrc injection unavailable."
-    ui_print "WARN   : install continues; full reboot into standard boot required."
+    ui_print "WARN   : install continues; after install rerun 'ksud late-load' or full reboot."
 fi
