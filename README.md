@@ -31,15 +31,25 @@ KernelSU 模块 · v3.0.3 · MIT
 - 不用 `block_modules`/boot-patch：`oplus_secure_guard_new` 在 `modules.load.recovery` 中，启动期 block 有 recovery/假回锁风险。
 - 不用 `rmmod -f`：被引用时强制卸载可能崩溃。
 
-## KSU 3.3.2
+## 使用路径
 
-- 安装器读取 `KSU_VER` / `KSU_RUNTIME_MODE` 并显示。
-- `KSU_LATE_LOAD=1` 只警告、不中止安装；late-load 阶段由 `late-load.sh` 尽早尝试 `rmmod`，`boot-completed` 再兜底。
-- KSU 3.3.2 支持 hot install 时：安装后立即执行 `hotinstall.sh` 尝试 `rmmod`，无需重启。
-- KSU 3.3.1 / 不支持 hot install：安装后重新执行 `ksud late-load` 触发 `late-load.sh`。
-- 非 KernelSU 环境只警告（模块 KSU-only），不再让安装返回 1。
+### 永久 root / 标准 boot
+
+- 安装 ZIP → 完整重启 → initrc early 自动卸载。
+- 不请求 hot install，不执行 `late-load.sh`；late-load 分支不会触发。
+
+### 临时 root / late-load
+
+- KSU 3.3.2 支持 hot install：安装后立即执行 `hotinstall.sh` 尝试 `rmmod`，无需重启。
+- KSU 3.3.1 / 不支持 hot install：安装后重新执行 `ksud late-load`，由 `late-load.sh` 卸载。
+- soft reboot：initrc 不重跑，`boot-completed.sh` 在 late-load 下再兜底。
+- 完整重启：重新进入 late-load 后由 `late-load.sh` 处理。
+- 如果 ksud 在 late-load 或安装器完成前被杀，脚本无机会执行。
+
+### 兼容性
+
+- 安装器读取 `KSU_VER` / `KSU_RUNTIME_MODE`；非 KernelSU 只警告。
 - 不使用 preinit：目标在 vendor_dlkm 第二阶段加载，preinit 时尚未加载。
-- 不请求 hot install：initrc 只在重启后生效。
 
 ## 卡片与检测
 
